@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database Mastery: The Engineer's Path</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@300;400;600&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #10101a;
+    --card: #13131f;
+    --border: #1e1e30;
+    --accent: #00e5a0;
+    --accent2: #7b5ea7;
+    --accent3: #e05c5c;
+    --text: #e8e8f0;
+    --muted: #6b6b88;
+    --gold: #f0c060;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+    padding: 4rem 2rem;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 6s ease-in-out infinite;
+  }
+
+  header::after {
+    content: 'DATABASE';
+    position: absolute;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(80px, 18vw, 240px);
+    font-weight: 800;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.03);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.6; }
+  }
+
+  .tag {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .tag::before, .tag::after {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 480px;
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 3rem;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 3rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* MAIN CONTENT */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* PHASE SECTION */
+  .phase {
+    margin-bottom: 6rem;
+    position: relative;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .phase-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--border);
+    flex-shrink: 0;
+    min-width: 90px;
+  }
+
+  .phase-meta {
+    flex: 1;
+  }
+
+  .phase-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .phase-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    line-height: 1.1;
+    margin-bottom: 0.8rem;
+  }
+
+  .phase-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 600px;
+  }
+
+  .phase-timeline {
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.8rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    display: inline-block;
+  }
+
+  /* PROJECTS GRID */
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .project-card:hover {
+    border-color: rgba(0,229,160,0.2);
+    transform: translateY(-3px);
+  }
+
+  .project-card:hover::before {
+    opacity: 1;
+  }
+
+  .project-card.level-easy { --card-accent: var(--accent); }
+  .project-card.level-mid { --card-accent: var(--gold); }
+  .project-card.level-hard { --card-accent: var(--accent3); }
+  .project-card.level-expert { --card-accent: var(--accent2); }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .difficulty {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .diff-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .diff-dot.filled { background: var(--card-accent, var(--accent)); }
+
+  .level-badge {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--card-accent, var(--accent));
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--card-accent, var(--accent));
+    opacity: 0.8;
+  }
+
+  .project-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .project-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    margin-bottom: 0.6rem;
+  }
+
+  .project-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.2rem;
+  }
+
+  .skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .skill-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.2rem 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .project-wow {
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: var(--card-accent, var(--accent));
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    line-height: 1.6;
+  }
+
+  .project-wow::before {
+    content: '→';
+    flex-shrink: 0;
+  }
+
+  /* CONCEPTS SECTION */
+  .concepts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 1.5rem;
+  }
+
+  .concept-item {
+    background: var(--card);
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .concept-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .concept-text {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* TECH STACK BANDS */
+  .stack-section {
+    margin: 4rem 0;
+    padding: 3rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stack-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .tech-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    justify-content: center;
+  }
+
+  .tech-pill {
+    font-size: 0.85rem;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+
+  .tech-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tech-pill.primary {
+    border-color: rgba(0,229,160,0.4);
+    color: var(--accent);
+  }
+
+  /* MARKET INTEL */
+  .market-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 3rem;
+    margin: 4rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .market-section::after {
+    content: '';
+    position: absolute;
+    right: -100px;
+    top: -100px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(123,94,167,0.08) 0%, transparent 70%);
+  }
+
+  .market-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .market-sub {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .market-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .market-item {
+    border-left: 2px solid var(--accent2);
+    padding-left: 1rem;
+  }
+
+  .market-item-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+
+  .market-item-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* FOOTER CODA */
+  .coda {
+    text-align: center;
+    padding: 5rem 2rem;
+    position: relative;
+  }
+
+  .coda-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    margin-bottom: 1rem;
+    line-height: 1.1;
+  }
+
+  .coda-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .coda-sub {
+    font-size: 0.92rem;
+    color: var(--muted);
+    max-width: 480px;
+    margin: 0 auto;
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+  }
+
+  .timeline-line {
+    position: absolute;
+    left: 44px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--border) 10%, var(--border) 90%, transparent);
+    display: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .stats-row { gap: 1.5rem; }
+    .phase-header { flex-direction: column; gap: 0.5rem; }
+    .phase-num { font-size: 3rem; }
+    .market-section { padding: 2rem; }
+    .projects { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Senior Engineer's Blueprint</div>
+  <h1>Master<br><em>Databases.</em><br>Get Hired.</h1>
+  <p class="subtitle">A deliberate, project-driven learning path from zero to distributed systems engineer — built for the 2025–2026 job market.</p>
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-num">10</span>
+      <span class="stat-label">Projects</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">4</span>
+      <span class="stat-label">Phases</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">6–12</span>
+      <span class="stat-label">Months</span>
+    </div>
+  </div>
+  <div class="scroll-hint">↓ scroll to begin</div>
+</header>
+
+<main>
+
+  <!-- TECH STACK -->
+  <div class="stack-section">
+    <div class="stack-label">Technologies you'll command</div>
+    <div class="tech-scroll">
+      <span class="tech-pill primary">PostgreSQL</span>
+      <span class="tech-pill primary">Redis</span>
+      <span class="tech-pill primary">MongoDB</span>
+      <span class="tech-pill primary">Kafka</span>
+      <span class="tech-pill">Elasticsearch</span>
+      <span class="tech-pill">Cassandra</span>
+      <span class="tech-pill">ClickHouse</span>
+      <span class="tech-pill">SQLite</span>
+      <span class="tech-pill">Docker</span>
+      <span class="tech-pill primary">Python / Go</span>
+      <span class="tech-pill">Prometheus</span>
+      <span class="tech-pill">Grafana</span>
+      <span class="tech-pill">dbt</span>
+      <span class="tech-pill">Terraform</span>
+      <span class="tech-pill">AWS RDS / GCP Spanner</span>
+    </div>
+  </div>
+
+
+  <!-- ===== PHASE 1 ===== -->
+  <section class="phase">
+    <div class="phase-header">
+      <div class="phase-num">01</div>
+      <div class="phase-meta">
+        <span class="phase-label">Phase One · Foundation</span>
+        <div class="phase-title">The Relational Core</div>
+        <p class="phase-desc">Every senior engineer, no matter how distributed their stack, has rock-solid SQL and relational fundamentals. This phase builds the mental model that everything else is built on. Do not skip or rush it.</p>
+        <span class="phase-timeline">4–6 weeks · 10 hrs/week</span>
+      </div>
+    </div>
+
+    <div class="concepts-grid">
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">SQL: SELECT, JOIN, GROUP BY, window functions</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Normalization: 1NF → 3NF → BCNF</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Indexes: B-Trees, covering indexes, cardinality</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Transactions: ACID, isolation levels, deadlocks</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">EXPLAIN / EXPLAIN ANALYZE → query plans</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">ER diagrams, FK constraints, cascade rules</div></div>
+    </div>
+
+    <br><br>
+
+    <div class="projects">
+
+      <div class="project-card level-easy">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 01 · Level 1</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div>
+            </div>
+          </div>
+          <div class="level-badge">Beginner</div>
+        </div>
+        <div class="project-title">The Library System</div>
+        <div class="project-desc">Design and build a PostgreSQL database for a library: books, members, loans, reservations, fines. Write complex queries — find overdue members, top borrowed genres, members who've never returned a book late.</div>
+        <div class="skills-list">
+          <span class="skill-tag">PostgreSQL</span>
+          <span class="skill-tag">SQL DDL/DML</span>
+          <span class="skill-tag">Normalization</span>
+          <span class="skill-tag">Constraints</span>
+          <span class="skill-tag">Aggregations</span>
+        </div>
+        <div class="project-wow">The secret win: write 20 queries. Then EXPLAIN every single one. Learn to read query plans before moving on. This habit separates professionals from beginners.</div>
+      </div>
+
+      <div class="project-card level-easy">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 02 · Level 2</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div>
+            </div>
+          </div>
+          <div class="level-badge">Beginner+</div>
+        </div>
+        <div class="project-title">E-Commerce Catalog & Orders</div>
+        <div class="project-desc">Model a multi-category product catalog with inventory, orders, and order items. Add a stored procedure for placing orders with inventory check. Optimize: build indexes, analyze slow queries with pg_stat_statements.</div>
+        <div class="skills-list">
+          <span class="skill-tag">Stored Procedures</span>
+          <span class="skill-tag">Transactions</span>
+          <span class="skill-tag">Indexes</span>
+          <span class="skill-tag">pg_stat_statements</span>
+          <span class="skill-tag">Views</span>
+        </div>
+        <div class="project-wow">Add a trigger that automatically adjusts stock on order placement and cancellation. Now you understand why ORMs sometimes lie to you.</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ===== PHASE 2 ===== -->
+  <section class="phase">
+    <div class="phase-header">
+      <div class="phase-num">02</div>
+      <div class="phase-meta">
+        <span class="phase-label">Phase Two · Expansion</span>
+        <div class="phase-title">Beyond Relational — Multi-Model Thinking</div>
+        <p class="phase-desc">Real applications aren't just relational. Here you develop fluency in the NoSQL landscape — not as a replacement, but as additional tools. You'll also start building backend systems around your databases.</p>
+        <span class="phase-timeline">6–8 weeks · 10 hrs/week</span>
+      </div>
+    </div>
+
+    <div class="concepts-grid">
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Document model (MongoDB): schema design, aggregation pipeline</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Key-value stores (Redis): caching, TTL, pub/sub, data types</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">CAP theorem — what it actually means in practice</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">BASE vs ACID tradeoffs</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Caching patterns: cache-aside, write-through, write-behind</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Connection pooling, ORM usage and misuse (N+1 problem)</div></div>
+    </div>
+
+    <br><br>
+
+    <div class="projects">
+
+      <div class="project-card level-mid">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 03 · Level 4</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot"></div>
+            </div>
+          </div>
+          <div class="level-badge">Intermediate</div>
+        </div>
+        <div class="project-title">Social Media Feed with Redis Cache</div>
+        <div class="project-desc">PostgreSQL for users, posts, and followers. Redis for caching home feed timelines, tracking online users, and rate-limiting API calls. Implement both fan-out-on-write and fan-out-on-read, then benchmark both approaches.</div>
+        <div class="skills-list">
+          <span class="skill-tag">PostgreSQL</span>
+          <span class="skill-tag">Redis</span>
+          <span class="skill-tag">REST API</span>
+          <span class="skill-tag">Cache-aside</span>
+          <span class="skill-tag">Rate Limiting</span>
+          <span class="skill-tag">Benchmarking</span>
+        </div>
+        <div class="project-wow">Measure: serve a home feed with vs without cache for 1k users. The latency delta you see is exactly what you'll explain in interviews at companies like X or Instagram.</div>
+      </div>
+
+      <div class="project-card level-mid">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 04 · Level 5</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div>
+            </div>
+          </div>
+          <div class="level-badge">Intermediate</div>
+        </div>
+        <div class="project-title">Content Platform with Full-Text Search</div>
+        <div class="project-desc">Multi-author blogging platform. MongoDB for articles (flexible schema, rich content). PostgreSQL for users and billing. Elasticsearch for full-text search with relevance tuning, faceting, and autocomplete. Sync data across three stores.</div>
+        <div class="skills-list">
+          <span class="skill-tag">MongoDB</span>
+          <span class="skill-tag">Elasticsearch</span>
+          <span class="skill-tag">PostgreSQL</span>
+          <span class="skill-tag">Data Sync</span>
+          <span class="skill-tag">Aggregation Pipeline</span>
+        </div>
+        <div class="project-wow">The sync problem is the real lesson: MongoDB → Elasticsearch via change streams. You'll discover eventual consistency isn't just theory — it's a bug you'll ship and have to fix.</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ===== PHASE 3 ===== -->
+  <section class="phase">
+    <div class="phase-header">
+      <div class="phase-num">03</div>
+      <div class="phase-meta">
+        <span class="phase-label">Phase Three · Scale</span>
+        <div class="phase-title">Performance Engineering & Distribution</div>
+        <p class="phase-desc">This is where most engineers plateau. Phase 3 is about what happens when one machine isn't enough — and understanding every technique companies use to push databases past their limits.</p>
+        <span class="phase-timeline">8–10 weeks · 12 hrs/week</span>
+      </div>
+    </div>
+
+    <div class="concepts-grid">
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Replication: leader-follower, multi-leader, leaderless</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Sharding strategies: range, hash, directory-based</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Partitioning: horizontal vs vertical</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Consensus algorithms: Raft, Paxos at a conceptual level</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Event sourcing + CQRS pattern</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Streaming: Kafka consumer groups, offsets, compaction</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">OLAP vs OLTP — columnar storage, compression</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Database migrations without downtime (zero-downtime deploys)</div></div>
+    </div>
+
+    <br><br>
+
+    <div class="projects">
+
+      <div class="project-card level-hard">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 05 · Level 6</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div>
+            </div>
+          </div>
+          <div class="level-badge">Advanced</div>
+        </div>
+        <div class="project-title">Real-Time Ride-Sharing Backend</div>
+        <div class="project-desc">Simulate a ride-sharing system: drivers, riders, trips, pricing, geospatial queries. PostgreSQL with PostGIS for geolocation. Redis for driver location tracking (sorted sets with geo commands). Kafka for trip event streaming. Cassandra for trip history (write-heavy, time-series access).</div>
+        <div class="skills-list">
+          <span class="skill-tag">PostGIS</span>
+          <span class="skill-tag">Cassandra</span>
+          <span class="skill-tag">Kafka</span>
+          <span class="skill-tag">Redis Geo</span>
+          <span class="skill-tag">Time-Series</span>
+          <span class="skill-tag">Polyglot Persistence</span>
+        </div>
+        <div class="project-wow">Query "find all available drivers within 5km" using two different approaches — bounding box + haversine formula, vs PostGIS ST_DWithin. Benchmark. Explain the difference in an interview and watch jaws drop.</div>
+      </div>
+
+      <div class="project-card level-hard">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 06 · Level 7</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div>
+            </div>
+          </div>
+          <div class="level-badge">Advanced</div>
+        </div>
+        <div class="project-title">Financial Ledger with Event Sourcing</div>
+        <div class="project-desc">Implement a double-entry bookkeeping ledger where the state is derived from an immutable event log — never updated, only appended. Replay events to rebuild account balances. Implement CQRS: separate write model (events) from read model (projections in PostgreSQL).</div>
+        <div class="skills-list">
+          <span class="skill-tag">Event Sourcing</span>
+          <span class="skill-tag">CQRS</span>
+          <span class="skill-tag">Immutable Log</span>
+          <span class="skill-tag">Projections</span>
+          <span class="skill-tag">Kafka</span>
+          <span class="skill-tag">Idempotency</span>
+        </div>
+        <div class="project-wow">Introduce a bug in your projection. Rebuild it from scratch from the event log in under 30 seconds. This is the moment event sourcing clicks — and it's a story you'll tell for years.</div>
+      </div>
+
+      <div class="project-card level-hard">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 07 · Level 7</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div>
+            </div>
+          </div>
+          <div class="level-badge">Advanced</div>
+        </div>
+        <div class="project-title">Analytics Pipeline with ClickHouse</div>
+        <div class="project-desc">Ingest 50M+ rows of web clickstream events via Kafka. Store in ClickHouse (columnar OLAP). Build real-time dashboards: DAU, funnel conversion, retention cohorts. Compare query times against PostgreSQL on the same data. Add dbt for transformation.</div>
+        <div class="skills-list">
+          <span class="skill-tag">ClickHouse</span>
+          <span class="skill-tag">Kafka</span>
+          <span class="skill-tag">dbt</span>
+          <span class="skill-tag">Columnar Storage</span>
+          <span class="skill-tag">Grafana</span>
+          <span class="skill-tag">Data Warehousing</span>
+        </div>
+        <div class="project-wow">Run the same analytical query on Postgres vs ClickHouse. You'll see 100x–1000x speed differences. Screenshot it. Put it in your portfolio. "I ran the same query across two engines" is a power move.</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ===== PHASE 4 ===== -->
+  <section class="phase">
+    <div class="phase-header">
+      <div class="phase-num">04</div>
+      <div class="phase-meta">
+        <span class="phase-label">Phase Four · Mastery</span>
+        <div class="phase-title">Production-Grade Systems</div>
+        <p class="phase-desc">You're now building things that could run at a real company. This phase is about the operational side: reliability, observability, security, and the engineering judgment that comes from having broken things and fixed them.</p>
+        <span class="phase-timeline">8–12 weeks · 12 hrs/week</span>
+      </div>
+    </div>
+
+    <div class="concepts-grid">
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Backup & recovery: WAL archiving, point-in-time recovery</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Connection pooling: PgBouncer, HikariCP</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Database observability: slow query logs, pg_stat_activity</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Security: least privilege, row-level security, encryption at rest</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Vector databases and pgvector for AI-adjacent work</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Database-as-code: schema migrations with Flyway / Liquibase</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Multi-region architecture, read replicas, failover</div></div>
+      <div class="concept-item"><div class="concept-dot"></div><div class="concept-text">Distributed transactions: 2PC, sagas, compensating transactions</div></div>
+    </div>
+
+    <br><br>
+
+    <div class="projects">
+
+      <div class="project-card level-expert">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 08 · Level 8</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div>
+            </div>
+          </div>
+          <div class="level-badge">Expert</div>
+        </div>
+        <div class="project-title">AI Semantic Search Engine</div>
+        <div class="project-desc">Build a document search system using pgvector (PostgreSQL extension). Embed documents with OpenAI or a local model (Ollama). Store embeddings, build cosine similarity search, implement hybrid search (vector + keyword BM25), and add RAG (Retrieval-Augmented Generation).</div>
+        <div class="skills-list">
+          <span class="skill-tag">pgvector</span>
+          <span class="skill-tag">Embeddings</span>
+          <span class="skill-tag">HNSW Indexes</span>
+          <span class="skill-tag">RAG</span>
+          <span class="skill-tag">Hybrid Search</span>
+          <span class="skill-tag">AI/ML Integration</span>
+        </div>
+        <div class="project-wow">This is the hottest skill in 2025–2026. Vector search is in every AI-integrated product. Being the person who understands HNSW indexing and recall tradeoffs is a rare superpower.</div>
+      </div>
+
+      <div class="project-card level-expert">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 09 · Level 9</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div>
+            </div>
+          </div>
+          <div class="level-badge">Expert</div>
+        </div>
+        <div class="project-title">Multi-Tenant SaaS with Row-Level Security</div>
+        <div class="project-desc">Build a multi-tenant database architecture where one PostgreSQL cluster safely serves thousands of tenants. Implement Row-Level Security (RLS) policies, per-tenant schema isolation, tenant-aware connection pooling, and automated provisioning. Add Prometheus + Grafana dashboards per tenant.</div>
+        <div class="skills-list">
+          <span class="skill-tag">Row-Level Security</span>
+          <span class="skill-tag">PgBouncer</span>
+          <span class="skill-tag">Multi-tenancy</span>
+          <span class="skill-tag">Prometheus</span>
+          <span class="skill-tag">Grafana</span>
+          <span class="skill-tag">Terraform</span>
+        </div>
+        <div class="project-wow">RLS is one of the most under-used, over-asked-about features in interviews. "How do you safely isolate tenant data?" — most candidates say 'separate databases'. You'll say 'RLS with JWT claims' and explain exactly how.</div>
+      </div>
+
+      <div class="project-card level-expert">
+        <div class="card-top">
+          <div>
+            <div class="project-num">Project 10 · Level 10</div>
+            <div class="difficulty">
+              <div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div>
+            </div>
+          </div>
+          <div class="level-badge">Expert</div>
+        </div>
+        <div class="project-title">Distributed Payment System with Sagas</div>
+        <div class="project-desc">Microservices architecture: User Service, Account Service, Payment Service, Notification Service — each with its own database. Implement the Saga pattern (choreography + orchestration variants) to handle distributed transactions. Handle partial failures, compensating transactions, and idempotency keys across services.</div>
+        <div class="skills-list">
+          <span class="skill-tag">Saga Pattern</span>
+          <span class="skill-tag">Microservices</span>
+          <span class="skill-tag">Distributed Transactions</span>
+          <span class="skill-tag">Idempotency</span>
+          <span class="skill-tag">Kafka</span>
+          <span class="skill-tag">Circuit Breaker</span>
+        </div>
+        <div class="project-wow">Make the payment service crash mid-saga. Watch the system compensate automatically. Then explain to an interviewer exactly what happened and why it's better than 2-phase commit. This is senior-level material, done.</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- MARKET INTEL -->
+  <div class="market-section">
+    <div class="market-title">What the Market Actually Wants</div>
+    <div class="market-sub">// Job signals from FAANG, fintech, startups · 2025–2026</div>
+    <div class="market-grid">
+      <div class="market-item">
+        <div class="market-item-title">PostgreSQL fluency</div>
+        <div class="market-item-desc">In 70%+ of backend job descriptions. Not MySQL. Not a generic "SQL." Postgres specifically — with partitioning, RLS, and extensions.</div>
+      </div>
+      <div class="market-item">
+        <div class="market-item-title">Redis expertise</div>
+        <div class="market-item-desc">Expected for any system handling real-time data, session management, or rate limiting. Sorted sets, pub/sub, and Lua scripting score extra points.</div>
+      </div>
+      <div class="market-item">
+        <div class="market-item-title">Vector/AI databases</div>
+        <div class="market-item-desc">pgvector, Pinecone, Weaviate — every AI product needs this. Engineers who understand embedding search are in extreme demand right now.</div>
+      </div>
+      <div class="market-item">
+        <div class="market-item-title">Kafka / streaming</div>
+        <div class="market-item-desc">Event-driven architecture is the de facto pattern at scale. Kafka consumer groups, exactly-once semantics, and stream processing are senior-track requirements.</div>
+      </div>
+      <div class="market-item">
+        <div class="market-item-title">Database observability</div>
+        <div class="market-item-desc">Companies are tired of engineers who write slow queries and don't notice. Prometheus, slow query analysis, and explain plans are now baseline expectations.</div>
+      </div>
+      <div class="market-item">
+        <div class="market-item-title">System Design depth</div>
+        <div class="market-item-desc">These 10 projects give you real stories. "I implemented X and measured Y" beats any textbook answer in a senior system design interview.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- CODA -->
+<div class="coda">
+  <div class="coda-title">The engineer who understands<br>data <em>deeply</em> is never<br>out of work.</div>
+  <br>
+  <p class="coda-sub">Databases are the most enduring skill in software. Languages come and go. Frameworks rise and fall. The engineer who can model data, tune queries, design for scale, and reason about consistency — that engineer is irreplaceable at every company they join.</p>
+  <br><br>
+  <div class="tag" style="justify-content:center; margin: 0;">Start with Project 01. Ship it. Move on.</div>
+</div>
+
+</body>
+</html>
